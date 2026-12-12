@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Xác minh &amp; Chuyển hướng — SafeTestLinkBuilder</title>
+  <style>
+    :root {
+      --bg-top: #eff6ff;
+      --bg: #f1f5fb;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --primary-border: #bfdbfe;
+      --success: #16a34a;
+      --success-soft: #f0fdf4;
+      --success-border: #bbf7d0;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --danger-border: #fecaca;
+      --warn-soft: #fffbeb;
+      --warn-border: #fde68a;
+      --warn-text: #92400e;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 18px;
+      --shadow: 0 12px 32px rgba(15, 23, 42, 0.08);
+      --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      font-family: var(--font-sans);
+      background: radial-gradient(circle at top, var(--bg-top) 0%, var(--bg) 55%, #e8eef8 100%);
+      color: var(--text);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 14px;
+    }
+
+    .gate-card {
+      width: 100%;
+      max-width: 430px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow);
+      padding: 26px 24px;
+    }
+
+    .gate-head {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .gate-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid var(--primary-border);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 12px;
+    }
+
+    .gate-icon.is-error {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border-color: var(--danger-border);
+    }
+
+    .gate-title {
+      margin: 0 0 6px;
+      font-size: 19.5px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+    }
+
+    .gate-desc {
+      margin: 0;
+      font-size: 13.5px;
+      color: var(--text-muted);
+    }
+
+    /* ==================== Checkbox CAPTCHA ==================== */
+    .checkbox-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 15px 16px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface-soft);
+      cursor: pointer;
+      user-select: none;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .checkbox-box:hover {
+      border-color: var(--primary);
+    }
+
+    .checkbox-box.is-checked {
+      border-color: var(--success-border);
+      background: var(--success-soft);
+      cursor: default;
+    }
+
+    .checkbox-left {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+    }
+
+    .check-square {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      border: 2px solid #94a3b8;
+      background: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      flex-shrink: 0;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .checkbox-box.is-checked .check-square {
+      background: var(--success);
+      border-color: var(--success);
+      color: #ffffff;
+    }
+
+    .checkbox-label {
+      font-size: 14.5px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .checkbox-brand {
+      text-align: right;
+      font-size: 10.5px;
+      color: var(--text-muted);
+      line-height: 1.25;
+      flex-shrink: 0;
+    }
+
+    /* ==================== Code Canvas CAPTCHA ==================== */
+    .code-box {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 15px;
+      margin-bottom: 14px;
+    }
+
+    .code-box.is-shake {
+      border-color: var(--danger);
+      animation: shake 0.3s ease;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-5px); }
+      75% { transform: translateX(5px); }
+    }
+
+    .canvas-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .captcha-canvas {
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: #ffffff;
+      display: block;
+      max-width: 100%;
+    }
+
+    .input {
+      width: 100%;
+      padding: 11px 13px;
+      font-size: 15px;
+      font-family: var(--font-mono);
+      letter-spacing: 0.08em;
+      color: var(--text);
+      background: #ffffff;
+      border: 1.5px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    }
+
+    /* ==================== Buttons ==================== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-family: inherit;
+      font-weight: 600;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid transparent;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background 0.15s ease, border-color 0.15s ease, opacity 0.15s ease, transform 0.08s ease;
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 13px 18px;
+      font-size: 15px;
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      padding: 9px 12px;
+      font-size: 13px;
+      background: #ffffff;
+      color: var(--text);
+      border-color: var(--border-strong);
+      white-space: nowrap;
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--surface-soft);
+    }
+
+    /* ==================== Status & Fallback ==================== */
+    .status {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+    }
+
+    .status.is-error {
+      background: var(--danger-soft);
+      border: 1px solid var(--danger-border);
+      color: var(--danger);
+    }
+
+    .status.is-success {
+      background: var(--success-soft);
+      border: 1px solid var(--success-border);
+      color: #15803d;
+    }
+
+    .status.is-warn {
+      background: var(--warn-soft);
+      border: 1px solid var(--warn-border);
+      color: var(--warn-text);
+    }
+
+    .fallback-box {
+      margin-top: 12px;
+      padding: 11px 13px;
+      border-radius: var(--radius-sm);
+      background: var(--primary-soft);
+      border: 1px solid var(--primary-border);
+      font-size: 12.5px;
+      color: #1e3a8a;
+    }
+
+    .fallback-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .fallback-links a {
+      display: inline-block;
+      padding: 6px 10px;
+      border-radius: 6px;
+      background: #ffffff;
+      border: 1px solid var(--primary-border);
+      color: var(--primary);
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    .fallback-links a:hover {
+      background: #dbeafe;
+    }
+
+    .spinner-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 14px;
+      border-radius: var(--radius-md);
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .spinner {
+      width: 18px;
+      height: 18px;
+      border: 2.5px solid rgba(37, 99, 235, 0.25);
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: spin 0.75s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .gate-footer {
+      margin-top: 18px;
+      text-align: center;
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+<body>
+  <main id="gateRoot" class="gate-card" aria-live="polite"></main>
+  <footer class="gate-footer">SafeTestLinkBuilder &middot; Cổng xác minh &amp; chuyển hướng</footer>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var root = document.getElementById('gateRoot');
+      var CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      var isRedirecting = false;
+
+      // =========================================================================
+      // 1. HÀM GIẢI MÃ BASE64URL AN TOÀN UTF-8 & XÁC THỰC URL
+      // =========================================================================
+
+      /**
+       * Giải mã chuỗi Base64URL về chuỗi UTF-8 gốc (hỗ trợ đầy đủ tiếng Việt & ký tự đặc biệt).
+       */
+      function decodeBase64Url(b64url) {
+        if (typeof b64url !== 'string') return '';
+        var cleaned = b64url.trim().replace(/-/g, '+').replace(/_/g, '/');
+        if (!cleaned) return '';
+        while (cleaned.length % 4 !== 0) {
+          cleaned += '=';
+        }
+        try {
+          var binary = window.atob(cleaned);
+          if (typeof TextDecoder !== 'undefined') {
+            var bytes = new Uint8Array(binary.length);
+            for (var i = 0; i < binary.length; i++) {
+              bytes[i] = binary.charCodeAt(i);
+            }
+            return new TextDecoder().decode(bytes);
+          }
+          return decodeURIComponent(escape(binary));
+        } catch (e) {
+          return '';
+        }
+      }
+
+      /**
+       * Chỉ cho phép giao thức http:// hoặc https:// để đảm bảo an toàn khi chuyển hướng.
+       */
+      function isValidHttpUrl(value) {
+        if (typeof value !== 'string') return false;
+        var trimmed = value.trim();
+        if (!trimmed) return false;
+        try {
+          var parsed = new URL(trimmed);
+          return parsed.protocol === 'http:' || parsed.protocol === 'https:';
+        } catch (e) {
+          return false;
+        }
+      }
+
+      /**
+       * Đọc và giải mã cấu hình từ tham số ?p=... trên URL.
+       */
+      function parsePayloadFromUrl() {
+        var params = new URLSearchParams(window.location.search || '');
+        var rawParam = params.get('p');
+        if (!rawParam) {
+          return {
+            ok: false,
+            error: 'Thiếu tham số cấu hình (?p=...) trên đường dẫn. Vui lòng tạo lại link từ trang index.html.'
+          };
+        }
+
+        var decodedJson = decodeBase64Url(rawParam);
+        if (!decodedJson) {
+          return {
+            ok: false,
+            error: 'Tham số ?p=... bị hỏng hoặc không đúng định dạng Base64URL.'
+          };
+        }
+
+        var data = null;
+        try {
+          data = JSON.parse(decodedJson);
+        } catch (e) {
+          return {
+            ok: false,
+            error: 'Không thể đọc dữ liệu cấu hình từ đường link. Có thể đường dẫn đã bị cắt thiếu ký tự.'
+          };
+        }
+
+        if (!data || typeof data !== 'object' || !isValidHttpUrl(data.t)) {
+          return {
+            ok: false,
+            error: 'Link đích cuối cùng không hợp lệ hoặc không bắt đầu bằng http:// / https://.'
+          };
+        }
+
+        var decoyEnabled = !!data.de && isValidHttpUrl(data.d);
+        var captchaEnabled = !!data.ce;
+        var captchaType = data.ct === 'code' ? 'code' : 'checkbox';
+
+        return {
+          ok: true,
+          config: {
+            targetUrl: data.t.trim(),
+            decoyEnabled: decoyEnabled,
+            decoyUrl: decoyEnabled ? data.d.trim() : '',
+            captchaEnabled: captchaEnabled,
+            captchaType: captchaType
+          }
+        };
+      }
+
+      // =========================================================================
+      // 2. HÀM VẼ MÃ CAPTCHA NGẪU NHIÊN TRÊN CANVAS
+      // =========================================================================
+      function generateRandomCode(length) {
+        var result = '';
+        for (var i = 0; i < length; i++) {
+          result += CODE_ALPHABET.charAt(Math.floor(Math.random() * CODE_ALPHABET.length));
+        }
+        return result;
+      }
+
+      function drawCaptchaCanvas(canvas, code) {
+        if (!canvas || !canvas.getContext) return;
+        var ctx = canvas.getContext('2d');
+        var w = canvas.width;
+        var h = canvas.height;
+
+        ctx.clearRect(0, 0, w, h);
+        ctx.fillStyle = '#f8fafc';
+        ctx.fillRect(0, 0, w, h);
+
+        // Vẽ các đường nhiễu nhẹ
+        for (var i = 0; i < 5; i++) {
+          ctx.strokeStyle = 'rgba(37, 99, 235, 0.24)';
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.moveTo(Math.random() * w, Math.random() * h);
+          ctx.lineTo(Math.random() * w, Math.random() * h);
+          ctx.stroke();
+        }
+
+        // Vẽ các chấm nhiễu nhẹ
+        for (var d = 0; d < 28; d++) {
+          ctx.fillStyle = 'rgba(100, 116, 139, 0.28)';
+          ctx.fillRect(Math.random() * w, Math.random() * h, 1.8, 1.8);
+        }
+
+        var chars = code.split('');
+        var step = (w - 24) / chars.length;
+        var palette = ['#0f172a', '#1d4ed8', '#1e40af', '#0369a1', '#334155'];
+
+        ctx.textBaseline = 'middle';
+        ctx.textAlign = 'center';
+        for (var c = 0; c < chars.length; c++) {
+          var x = 12 + step * c + step / 2;
+          var y = h / 2 + (Math.random() * 6 - 3);
+          var angle = Math.random() * 0.34 - 0.17;
+          ctx.save();
+          ctx.translate(x, y);
+          ctx.rotate(angle);
+          ctx.font = '700 23px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+          ctx.fillStyle = palette[c % palette.length];
+          ctx.fillText(chars[c], 0, 0);
+          ctx.restore();
+        }
+      }
+
+      // =========================================================================
+      // 3. CƠ CHẾ CHUYỂN HƯỚNG (MỞ TAB 1 + CHUYỂN TAB 2 SAU 300MS / HOẶC 1 TAB)
+      // =========================================================================
+      function createFallbackSection() {
+        var box = document.createElement('div');
+        box.className = 'fallback-box hidden';
+        return box;
+      }
+
+      function populateFallbackSection(box, cfg) {
+        if (!box) return;
+        box.innerHTML = '';
+
+        var text = document.createElement('div');
+        text.textContent =
+          'Nếu trình duyệt chặn cửa sổ bật lên (pop-up) hoặc chưa tự chuyển trang, bạn có thể bấm liên kết dự phòng bên dưới:';
+
+        var links = document.createElement('div');
+        links.className = 'fallback-links';
+
+        if (cfg.decoyEnabled) {
+          var decoyLink = document.createElement('a');
+          decoyLink.href = cfg.decoyUrl;
+          decoyLink.target = '_blank';
+          decoyLink.rel = 'noopener noreferrer';
+          decoyLink.textContent = 'Mở trang phụ (Tab 1)';
+          links.appendChild(decoyLink);
+        }
+
+        var targetLink = document.createElement('a');
+        targetLink.href = cfg.targetUrl;
+        targetLink.rel = 'noopener noreferrer';
+        targetLink.textContent = 'Mở liên kết đích ngay';
+        links.appendChild(targetLink);
+
+        box.appendChild(text);
+        box.appendChild(links);
+        box.classList.remove('hidden');
+      }
+
+      /**
+       * Thực thi chuyển hướng, chặn bấm lặp nhiều lần liên tiếp.
+       */
+      function runRedirect(cfg, statusEl, fallbackBox) {
+        if (isRedirecting) return;
+        isRedirecting = true;
+
+        populateFallbackSection(fallbackBox, cfg);
+
+        if (cfg.decoyEnabled) {
+          // Mở Tab 1 (link nhiễu) đồng bộ trong sự kiện click hợp lệ
+          var openedWin = window.open(cfg.decoyUrl, '_blank', 'noopener,noreferrer');
+
+          if (statusEl) {
+            statusEl.className = openedWin ? 'status is-success' : 'status is-warn';
+            statusEl.textContent = openedWin
+              ? 'Xác minh thành công! Đang mở trang phụ và chuyển hướng...'
+              : 'Đang chuyển hướng... Nếu trình duyệt chặn cửa sổ bật lên (pop-up), vui lòng dùng liên kết dự phòng bên dưới.';
+            statusEl.classList.remove('hidden');
+          }
+
+          // Sau 300ms chuyển Tab 2 (tab hiện tại ở nền) sang Link gốc
+          setTimeout(function () {
+            window.location.replace(cfg.targetUrl);
+          }, 300);
+        } else {
+          if (statusEl) {
+            statusEl.className = 'status is-success';
+            statusEl.textContent = 'Đang chuyển hướng sang liên kết đích...';
+            statusEl.classList.remove('hidden');
+          }
+          window.location.replace(cfg.targetUrl);
+        }
+      }
+
+      // =========================================================================
+      // 4. HIỂN THỊ GIAO DIỆN THEO TỪNG TRƯỜNG HỢP
+      // =========================================================================
+      function buildHeader(title, desc, isError) {
+        var head = document.createElement('div');
+        head.className = 'gate-head';
+
+        var icon = document.createElement('div');
+        icon.className = 'gate-icon' + (isError ? ' is-error' : '');
+        icon.setAttribute('aria-hidden', 'true');
+        icon.innerHTML = isError
+          ? '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>'
+          : '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><path d="m9 12 2 2 4-4"></path></svg>';
+
+        var h1 = document.createElement('h1');
+        h1.className = 'gate-title';
+        h1.textContent = title;
+
+        var p = document.createElement('p');
+        p.className = 'gate-desc';
+        p.textContent = desc;
+
+        head.appendChild(icon);
+        head.appendChild(h1);
+        head.appendChild(p);
+        return head;
+      }
+
+      function renderErrorScreen(message) {
+        root.innerHTML = '';
+        root.appendChild(buildHeader('Liên kết không hợp lệ', message, true));
+
+        var backBtn = document.createElement('a');
+        backBtn.href = 'index.html';
+        backBtn.className = 'btn btn-primary';
+        backBtn.textContent = 'Quay về trang tạo link';
+        root.appendChild(backBtn);
+      }
+
+      function renderCheckboxCaptcha(cfg) {
+        root.innerHTML = '';
+        root.appendChild(
+          buildHeader(
+            'Xác minh trước khi tiếp tục',
+            'Vui lòng tích vào ô bên dưới để xác nhận và mở liên kết.',
+            false
+          )
+        );
+
+        var box = document.createElement('div');
+        box.className = 'checkbox-box';
+        box.setAttribute('role', 'button');
+        box.setAttribute('tabindex', '0');
+
+        var left = document.createElement('div');
+        left.className = 'checkbox-left';
+
+        var checkSquare = document.createElement('button');
+        checkSquare.type = 'button';
+        checkSquare.className = 'check-square';
+        checkSquare.setAttribute('role', 'checkbox');
+        checkSquare.setAttribute('aria-checked', 'false');
+        checkSquare.setAttribute('aria-label', 'Tôi không phải là người máy');
+
+        var label = document.createElement('span');
+        label.className = 'checkbox-label';
+        label.textContent = 'Tôi không phải là người máy';
+
+        left.appendChild(checkSquare);
+        left.appendChild(label);
+
+        var brand = document.createElement('div');
+        brand.className = 'checkbox-brand';
+        brand.innerHTML = '<strong>SafeTest</strong><br>Xác minh';
+
+        box.appendChild(left);
+        box.appendChild(brand);
+
+        var statusEl = document.createElement('div');
+        statusEl.className = 'status hidden';
+        statusEl.setAttribute('role', 'alert');
+
+        var fallbackBox = createFallbackSection(cfg);
+
+        root.appendChild(box);
+        root.appendChild(statusEl);
+        root.appendChild(fallbackBox);
+
+        function handleVerifyClick(e) {
+          e.preventDefault();
+          if (isRedirecting) return;
+
+          box.classList.add('is-checked');
+          checkSquare.disabled = true;
+          checkSquare.setAttribute('aria-checked', 'true');
+          checkSquare.innerHTML =
+            '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>';
+
+          // Gọi đồng bộ ngay trong sự kiện click để trình duyệt không chặn pop-up Tab 1
+          runRedirect(cfg, statusEl, fallbackBox);
+        }
+
+        box.addEventListener('click', handleVerifyClick);
+        box.addEventListener('keydown', function (e) {
+          if (e.key === 'Enter' || e.key === ' ') {
+            handleVerifyClick(e);
+          }
+        });
+      }
+
+      function renderCodeCaptcha(cfg) {
+        root.innerHTML = '';
+        root.appendChild(
+          buildHeader(
+            'Nhập mã xác minh',
+            'Nhập chính xác các ký tự hiển thị trong khung bên dưới để tiếp tục.',
+            false
+          )
+        );
+
+        var currentCode = generateRandomCode(5);
+
+        var form = document.createElement('form');
+        form.noValidate = true;
+
+        var codeBox = document.createElement('div');
+        codeBox.className = 'code-box';
+
+        var canvasRow = document.createElement('div');
+        canvasRow.className = 'canvas-row';
+
+        var canvas = document.createElement('canvas');
+        canvas.className = 'captcha-canvas';
+        canvas.width = 186;
+        canvas.height = 50;
+        canvas.setAttribute('aria-label', 'Mã xác nhận CAPTCHA');
+        drawCaptchaCanvas(canvas, currentCode);
+
+        var refreshBtn = document.createElement('button');
+        refreshBtn.type = 'button';
+        refreshBtn.className = 'btn btn-secondary';
+        refreshBtn.textContent = 'Đổi mã';
+
+        canvasRow.appendChild(canvas);
+        canvasRow.appendChild(refreshBtn);
+
+        var input = document.createElement('input');
+        input.type = 'text';
+        input.className = 'input';
+        input.placeholder = 'Nhập mã 5 ký tự...';
+        input.autocomplete = 'off';
+        input.spellcheck = false;
+        input.maxLength = 10;
+
+        codeBox.appendChild(canvasRow);
+        codeBox.appendChild(input);
+
+        var submitBtn = document.createElement('button');
+        submitBtn.type = 'submit';
+        submitBtn.className = 'btn btn-primary';
+        submitBtn.textContent = 'Xác nhận';
+
+        var statusEl = document.createElement('div');
+        statusEl.className = 'status hidden';
+        statusEl.setAttribute('role', 'alert');
+
+        var fallbackBox = createFallbackSection(cfg);
+
+        form.appendChild(codeBox);
+        form.appendChild(submitBtn);
+        form.appendChild(statusEl);
+        form.appendChild(fallbackBox);
+        root.appendChild(form);
+
+        refreshBtn.addEventListener('click', function () {
+          if (isRedirecting) return;
+          currentCode = generateRandomCode(5);
+          drawCaptchaCanvas(canvas, currentCode);
+          input.value = '';
+          codeBox.classList.remove('is-shake');
+          statusEl.classList.add('hidden');
+          input.focus();
+        });
+
+        input.addEventListener('input', function () {
+          codeBox.classList.remove('is-shake');
+          if (!isRedirecting) statusEl.classList.add('hidden');
+        });
+
+        form.addEventListener('submit', function (e) {
+          e.preventDefault();
+          if (isRedirecting) return;
+
+          var typed = input.value.trim().toUpperCase();
+          if (!typed) {
+            statusEl.className = 'status is-error';
+            statusEl.textContent = 'Vui lòng nhập mã xác nhận trước khi bấm Xác nhận.';
+            statusEl.classList.remove('hidden');
+            codeBox.classList.remove('is-shake');
+            void codeBox.offsetWidth;
+            codeBox.classList.add('is-shake');
+            input.focus();
+            return;
+          }
+
+          if (typed !== currentCode) {
+            statusEl.className = 'status is-error';
+            statusEl.textContent = 'Mã xác nhận chưa chính xác. Vui lòng nhập lại hoặc bấm "Đổi mã".';
+            statusEl.classList.remove('hidden');
+            codeBox.classList.remove('is-shake');
+            void codeBox.offsetWidth;
+            codeBox.classList.add('is-shake');
+            input.select();
+            return;
+          }
+
+          // Đúng mã -> khóa form và chuyển hướng ngay trong sự kiện submit hợp lệ
+          input.disabled = true;
+          refreshBtn.disabled = true;
+          submitBtn.disabled = true;
+          submitBtn.textContent = 'Đang chuyển hướng...';
+          runRedirect(cfg, statusEl, fallbackBox);
+        });
+
+        input.focus();
+      }
+
+      function renderDirectWithDecoyButton(cfg) {
+        root.innerHTML = '';
+        root.appendChild(
+          buildHeader(
+            'Liên kết đã sẵn sàng',
+            'Bấm nút bên dưới để mở liên kết một cách an toàn và tránh bị trình duyệt chặn cửa sổ bật lên.',
+            false
+          )
+        );
+
+        var continueBtn = document.createElement('button');
+        continueBtn.type = 'button';
+        continueBtn.className = 'btn btn-primary';
+        continueBtn.textContent = 'Tiếp tục truy cập';
+
+        var statusEl = document.createElement('div');
+        statusEl.className = 'status hidden';
+        statusEl.setAttribute('role', 'alert');
+
+        var fallbackBox = createFallbackSection(cfg);
+
+        root.appendChild(continueBtn);
+        root.appendChild(statusEl);
+        root.appendChild(fallbackBox);
+
+        continueBtn.addEventListener('click', function () {
+          if (isRedirecting) return;
+          continueBtn.disabled = true;
+          continueBtn.textContent = 'Đang chuyển hướng...';
+          runRedirect(cfg, statusEl, fallbackBox);
+        });
+      }
+
+      function renderImmediateRedirect(cfg) {
+        root.innerHTML = '';
+        root.appendChild(
+          buildHeader('Đang chuyển hướng...', 'Vui lòng chờ trong giây lát để đến trang đích.', false)
+        );
+
+        var spinWrap = document.createElement('div');
+        spinWrap.className = 'spinner-wrap';
+        spinWrap.innerHTML = '<span class="spinner" aria-hidden="true"></span><span>Đang mở liên kết đích...</span>';
+
+        var fallbackBox = createFallbackSection(cfg);
+        root.appendChild(spinWrap);
+        root.appendChild(fallbackBox);
+
+        // Chuyển hướng ngay lập tức (không bật CAPTCHA và không bật Link nhiễu)
+        runRedirect(cfg, null, fallbackBox);
+      }
+
+      // =========================================================================
+      // 5. KHỞI CHẠY TRANG GATE
+      // =========================================================================
+      var parsed = parsePayloadFromUrl();
+      if (!parsed.ok) {
+        renderErrorScreen(parsed.error);
+        return;
+      }
+
+      var cfg = parsed.config;
+
+      // Trường hợp 1: Có bật CAPTCHA
+      if (cfg.captchaEnabled) {
+        if (cfg.captchaType === 'code') {
+          renderCodeCaptcha(cfg);
+        } else {
+          renderCheckboxCaptcha(cfg);
+        }
+        return;
+      }
+
+      // Trường hợp 2: Tắt CAPTCHA
+      if (cfg.decoyEnabled) {
+        renderDirectWithDecoyButton(cfg);
+      } else {
+        renderImmediateRedirect(cfg);
+      }
+    })();
+  </script>
+</body>
+</html>

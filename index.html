@@ -1,0 +1,1346 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SafeTestLinkBuilder — Tạo link kiểm thử chuyển hướng &amp; CAPTCHA</title>
+  <style>
+    :root {
+      --bg: #f1f5fb;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --primary-border: #bfdbfe;
+      --success: #16a34a;
+      --success-soft: #f0fdf4;
+      --success-border: #bbf7d0;
+      --orange-bg: #fff7ed;
+      --orange-border: #fed7aa;
+      --orange-text: #9a3412;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --danger-border: #fecaca;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --shadow: 0 6px 24px rgba(15, 23, 42, 0.05);
+      --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: var(--font-sans);
+      background: linear-gradient(180deg, #eff6ff 0%, var(--bg) 320px);
+      color: var(--text);
+      line-height: 1.55;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a {
+      color: var(--primary);
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    .container {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 24px 16px 56px;
+    }
+
+    /* ==================== Header ==================== */
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .logo {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #2563eb, #1e40af);
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.25);
+    }
+
+    .header h1 {
+      margin: 0;
+      font-size: 21px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .header p {
+      margin: 2px 0 0;
+      font-size: 13.5px;
+      color: var(--text-muted);
+    }
+
+    /* ==================== Cards ==================== */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow);
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .section-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .step-badge {
+      width: 28px;
+      height: 28px;
+      border-radius: 9px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid var(--primary-border);
+      font-size: 13.5px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .section-subtitle {
+      margin: 2px 0 0;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    /* ==================== Base URL Banner & Deploy Guide ==================== */
+    .domain-card {
+      background: var(--surface);
+      border: 1px solid var(--primary-border);
+      border-radius: var(--radius-lg);
+      padding: 16px 18px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .domain-public-pill {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      background: var(--success-soft);
+      border: 1px solid var(--success-border);
+      color: #166534;
+      font-size: 13px;
+    }
+
+    .alert-orange {
+      background: var(--orange-bg);
+      border: 1px solid var(--orange-border);
+      color: var(--orange-text);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      font-size: 13px;
+      margin-bottom: 12px;
+    }
+
+    .alert-orange .alert-title {
+      display: block;
+      font-weight: 700;
+      margin-bottom: 3px;
+    }
+
+    .deploy-guide {
+      margin-top: 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--surface-soft);
+      padding: 10px 14px;
+    }
+
+    .deploy-guide summary {
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--primary);
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .deploy-guide summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .deploy-guide[open] summary {
+      padding-bottom: 10px;
+      margin-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .deploy-methods {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      font-size: 12.5px;
+    }
+
+    @media (max-width: 640px) {
+      .deploy-methods {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .deploy-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 11px 12px;
+    }
+
+    .deploy-box h4 {
+      margin: 0 0 6px;
+      font-size: 13px;
+      color: var(--text);
+    }
+
+    .deploy-box ol {
+      margin: 0;
+      padding-left: 17px;
+      color: #334155;
+    }
+
+    .deploy-box li + li {
+      margin-top: 4px;
+    }
+
+    /* ==================== Form Controls ==================== */
+    .field-label {
+      display: block;
+      font-size: 13.5px;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: var(--text);
+    }
+
+    .input {
+      width: 100%;
+      padding: 10px 13px;
+      font-size: 14px;
+      font-family: inherit;
+      color: var(--text);
+      background: var(--surface);
+      border: 1.5px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+    }
+
+    .input.is-invalid {
+      border-color: var(--danger);
+      background: #fffafa;
+    }
+
+    .input.is-invalid:focus {
+      box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.14);
+    }
+
+    .input.mono {
+      font-family: var(--font-mono);
+      font-size: 13px;
+    }
+
+    .hint {
+      margin: 6px 0 0;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    .error-msg {
+      margin: 6px 0 0;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--danger);
+    }
+
+    .ok-msg {
+      margin: 6px 0 0;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--success);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* ==================== Toggle Switch ==================== */
+    .switch-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      cursor: pointer;
+      user-select: none;
+      flex-shrink: 0;
+    }
+
+    .switch-text {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+      min-width: 28px;
+      text-align: right;
+    }
+
+    .switch-text.is-on {
+      color: var(--primary);
+    }
+
+    .switch {
+      position: relative;
+      width: 46px;
+      height: 26px;
+      display: inline-block;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+      position: absolute;
+    }
+
+    .slider {
+      position: absolute;
+      inset: 0;
+      background: #cbd5e1;
+      border-radius: 999px;
+      transition: background 0.2s ease;
+    }
+
+    .slider::before {
+      content: "";
+      position: absolute;
+      width: 20px;
+      height: 20px;
+      left: 3px;
+      top: 3px;
+      background: #ffffff;
+      border-radius: 50%;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.22);
+      transition: transform 0.2s ease;
+    }
+
+    .switch input:checked + .slider {
+      background: var(--primary);
+    }
+
+    .switch input:checked + .slider::before {
+      transform: translateX(20px);
+    }
+
+    .switch input:focus-visible + .slider {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+    }
+
+    /* ==================== Radio Cards (CAPTCHA Types) ==================== */
+    .radio-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    @media (max-width: 560px) {
+      .radio-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .radio-card-label {
+      display: block;
+      position: relative;
+      cursor: pointer;
+    }
+
+    .radio-card-label input {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .radio-card {
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      background: var(--surface-soft);
+      transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+      height: 100%;
+    }
+
+    .radio-card-label input:checked + .radio-card {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.12);
+    }
+
+    .radio-card-label input:focus-visible + .radio-card {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+    }
+
+    .radio-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .radio-card-title {
+      font-size: 14px;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .tag {
+      font-size: 11px;
+      font-weight: 600;
+      font-family: var(--font-mono);
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      color: var(--primary);
+    }
+
+    .radio-card-desc {
+      margin: 0;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    .collapsed-note {
+      font-size: 13px;
+      color: var(--text-muted);
+      background: var(--surface-soft);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+    }
+
+    /* ==================== Buttons & 1-Line Link Output ==================== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 15px;
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid transparent;
+      cursor: pointer;
+      white-space: nowrap;
+      text-decoration: none;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease, opacity 0.15s ease;
+    }
+
+    .btn:hover {
+      text-decoration: none;
+    }
+
+    .btn:disabled,
+    .btn.is-disabled {
+      opacity: 0.55;
+      pointer-events: none;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+
+    .btn-primary.is-copied {
+      background: var(--success);
+    }
+
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--surface-soft);
+      border-color: #94a3b8;
+    }
+
+    .btn-secondary.is-copied {
+      border-color: var(--success);
+      color: var(--success);
+      background: var(--success-soft);
+    }
+
+    .btn-sm {
+      padding: 7px 12px;
+      font-size: 12.5px;
+    }
+
+    .link-row {
+      display: flex;
+      align-items: stretch;
+      gap: 8px;
+    }
+
+    .link-row .input {
+      flex: 1 1 auto;
+      min-width: 0;
+      background: var(--surface-soft);
+      text-overflow: ellipsis;
+      cursor: pointer;
+    }
+
+    .link-actions {
+      display: flex;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    @media (max-width: 600px) {
+      .link-row {
+        flex-direction: column;
+      }
+      .link-actions {
+        width: 100%;
+      }
+      .link-actions .btn {
+        flex: 1;
+      }
+    }
+
+    /* ==================== JSON Export Area ==================== */
+    .json-toggle-row {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .checkbox-inline {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .checkbox-inline input[type="checkbox"] {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .json-panel {
+      margin-top: 12px;
+    }
+
+    .json-pre {
+      margin: 0;
+      padding: 13px 14px;
+      border-radius: var(--radius-sm);
+      background: #0f172a;
+      color: #e2e8f0;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      line-height: 1.5;
+      overflow-x: auto;
+      white-space: pre;
+    }
+
+    .json-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .footer {
+      text-align: center;
+      margin-top: 24px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <header class="header">
+      <div class="logo" aria-hidden="true">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+          <path d="m9 12 2 2 4-4"></path>
+        </svg>
+      </div>
+      <div>
+        <h1>SafeTestLinkBuilder</h1>
+        <p>Công cụ tĩnh tạo link kiểm thử chuyển hướng 2 tab &amp; xác minh CAPTCHA</p>
+      </div>
+    </header>
+
+    <!-- Cấu hình Tên miền công khai (Base URL) & Hướng dẫn Deploy -->
+    <section class="domain-card" aria-label="Cấu hình tên miền Base URL">
+      <div id="publicDomainBanner" class="domain-public-pill hidden">
+        <span>Đang chạy trên web công khai — tự động dùng Base URL: <strong id="publicDomainText"></strong></span>
+        <button type="button" id="btnOverrideDomain" class="btn btn-secondary btn-sm">Tùy chỉnh</button>
+      </div>
+
+      <div id="localDomainWrap">
+        <div id="localOrangeAlert" class="alert-orange hidden" role="note">
+          <span class="alert-title">Đang mở từ máy tính cá nhân (file:/// hoặc localhost)</span>
+          Để gửi link cho bạn bè hoặc đưa vào công cụ kiểm tra mở được qua Internet, hãy nhập <strong>Base URL công khai (<code>https://...</code>)</strong> sau khi deploy (ví dụ: <code>https://ten-du-an.netlify.app</code>). Giá trị sẽ tự động lưu vào <code>localStorage</code>.
+        </div>
+
+        <label class="field-label" for="baseUrlInput">Base URL công khai (<code>https://...</code>)</label>
+        <div class="link-row">
+          <input
+            type="url"
+            id="baseUrlInput"
+            class="input mono"
+            placeholder="https://ten-du-an.netlify.app"
+            autocomplete="off"
+          >
+          <div class="link-actions">
+            <button type="button" id="btnResetPublicDomain" class="btn btn-secondary hidden">Dùng domain hiện tại</button>
+          </div>
+        </div>
+        <p id="baseUrlFeedback" class="hint"></p>
+      </div>
+
+      <details class="deploy-guide">
+        <summary>
+          <span>Hướng dẫn Deploy 2 file (<code>index.html</code> &amp; <code>gate.html</code>) để có link <code>https://</code> dùng 24/7</span>
+          <span>Mở / Thu gọn</span>
+        </summary>
+        <div class="deploy-methods">
+          <div class="deploy-box">
+            <h4>Cách 1: Netlify Drop (Nhanh ~30 giây)</h4>
+            <ol>
+              <li>Mở <a href="https://app.netlify.com/drop" target="_blank" rel="noopener">app.netlify.com/drop</a>.</li>
+              <li>Kéo thả thư mục chứa 2 file <code>index.html</code> và <code>gate.html</code> vào khung upload.</li>
+              <li>Copy link <code>https://...netlify.app</code> vừa nhận và dán vào ô <strong>Base URL công khai</strong> ở trên (hoặc mở thẳng trang đã deploy).</li>
+            </ol>
+          </div>
+          <div class="deploy-box">
+            <h4>Cách 2: GitHub + Netlify / Vercel (Tự động 24/7)</h4>
+            <ol>
+              <li>Đẩy 2 file <code>index.html</code> và <code>gate.html</code> lên 1 repository GitHub.</li>
+              <li>Đăng nhập <a href="https://app.netlify.com" target="_blank" rel="noopener">Netlify</a> hoặc <a href="https://vercel.com" target="_blank" rel="noopener">Vercel</a> &rarr; chọn <strong>Import from GitHub</strong>.</li>
+              <li>Bấm <strong>Deploy</strong> để nhận tên miền <code>https://</code> cố định, tự cập nhật mỗi khi bạn sửa code.</li>
+            </ol>
+          </div>
+        </div>
+      </details>
+    </section>
+
+    <!-- MỤC 1: LINK GỐC (ĐÍCH CUỐI CÙNG) -->
+    <section class="card" aria-labelledby="sec1-title">
+      <div class="section-head">
+        <div class="section-title-wrap">
+          <span class="step-badge">1</span>
+          <div>
+            <h2 class="section-title" id="sec1-title">Link gốc (Đích cuối cùng)</h2>
+            <p class="section-subtitle">Trang đích sẽ mở sau khi hoàn thành bước chuyển hướng / xác minh</p>
+          </div>
+        </div>
+      </div>
+
+      <label class="field-label" for="targetUrl">URL đích cuối cùng</label>
+      <input
+        type="url"
+        id="targetUrl"
+        class="input"
+        value="https://www.facebook.com/hoang.tuan.31290"
+        placeholder="https://www.facebook.com/hoang.tuan.31290"
+        autocomplete="off"
+      >
+      <p id="targetUrlError" class="error-msg hidden" role="alert"></p>
+      <p class="hint">URL này sẽ được mã hóa Base64URL trong tham số <code>?p=...</code> để không hiển thị nguyên văn trên link đầu ra.</p>
+    </section>
+
+    <!-- MỤC 2: LINK NHIỄU (TÙY CHỌN BẬT / TẮT) -->
+    <section class="card" aria-labelledby="sec2-title">
+      <div class="section-head">
+        <div class="section-title-wrap">
+          <span class="step-badge">2</span>
+          <div>
+            <h2 class="section-title" id="sec2-title">Link nhiễu (Tùy chọn Bật / Tắt)</h2>
+            <p class="section-subtitle">Mở trang phụ / quảng cáo ở Tab 1 khi người dùng kích hoạt</p>
+          </div>
+        </div>
+
+        <label class="switch-wrap" for="toggleDecoy">
+          <span id="decoySwitchLabel" class="switch-text is-on">BẬT</span>
+          <span class="switch">
+            <input type="checkbox" id="toggleDecoy" checked>
+            <span class="slider"></span>
+          </span>
+        </label>
+      </div>
+
+      <div id="decoyInputWrap">
+        <label class="field-label" for="decoyUrl">URL link nhiễu (Tab 1 — mở tab mới nhảy lên trước)</label>
+        <input
+          type="url"
+          id="decoyUrl"
+          class="input"
+          value="https://example.com"
+          placeholder="https://example.com"
+          autocomplete="off"
+        >
+        <p id="decoyUrlError" class="error-msg hidden" role="alert"></p>
+      </div>
+
+      <div id="decoyOffNote" class="collapsed-note hidden">
+        Link nhiễu đang <strong>TẮT</strong> — trang <code>gate.html</code> sẽ bỏ qua bước mở tab phụ và chỉ chuyển thẳng sang Link gốc.
+      </div>
+    </section>
+
+    <!-- MỤC 3: XÁC MINH CAPTCHA (TÙY CHỌN BẬT / TẮT) -->
+    <section class="card" aria-labelledby="sec3-title">
+      <div class="section-head">
+        <div class="section-title-wrap">
+          <span class="step-badge">3</span>
+          <div>
+            <h2 class="section-title" id="sec3-title">Xác minh CAPTCHA (Tùy chọn Bật / Tắt)</h2>
+            <p class="section-subtitle">Yêu cầu người truy cập xác minh trước khi mở liên kết</p>
+          </div>
+        </div>
+
+        <label class="switch-wrap" for="toggleCaptcha">
+          <span id="captchaSwitchLabel" class="switch-text is-on">BẬT</span>
+          <span class="switch">
+            <input type="checkbox" id="toggleCaptcha" checked>
+            <span class="slider"></span>
+          </span>
+        </label>
+      </div>
+
+      <div id="captchaOptionsWrap">
+        <div class="radio-grid" role="radiogroup" aria-label="Chọn loại CAPTCHA">
+          <label class="radio-card-label">
+            <input type="radio" name="captchaType" value="checkbox" checked>
+            <div class="radio-card">
+              <div class="radio-card-head">
+                <p class="radio-card-title">Tích ô xác minh</p>
+                <span class="tag">checkbox</span>
+              </div>
+              <p class="radio-card-desc">Tích vào ô "Tôi không phải là người máy" để tiếp tục ngay.</p>
+            </div>
+          </label>
+
+          <label class="radio-card-label">
+            <input type="radio" name="captchaType" value="code">
+            <div class="radio-card">
+              <div class="radio-card-head">
+                <p class="radio-card-title">Nhập mã ngẫu nhiên</p>
+                <span class="tag">code</span>
+              </div>
+              <p class="radio-card-desc">Hiển thị mã chữ &amp; số ngẫu nhiên vẽ trên Canvas kèm nút đổi mã mới.</p>
+            </div>
+          </label>
+        </div>
+      </div>
+
+      <div id="captchaOffNote" class="collapsed-note hidden">
+        CAPTCHA đang <strong>TẮT</strong> — bỏ qua bước xác minh trên <code>gate.html</code> (nếu bật Link nhiễu sẽ hiện 1 nút <strong>Tiếp tục truy cập</strong> để tránh trình duyệt chặn pop-up; nếu tắt cả Link nhiễu sẽ tự động chuyển thẳng).
+      </div>
+    </section>
+
+    <!-- MỤC 4: TẠO LINK HOÀN CHỈNH & KHUNG COPY -->
+    <section class="card" aria-labelledby="sec4-title">
+      <div class="section-head">
+        <div class="section-title-wrap">
+          <span class="step-badge">4</span>
+          <div>
+            <h2 class="section-title" id="sec4-title">Tạo link hoàn chỉnh &amp; Khung copy</h2>
+            <p class="section-subtitle">Tự động cập nhật 1 link duy nhất theo cấu hình ở Mục 1, 2, 3</p>
+          </div>
+        </div>
+      </div>
+
+      <label class="field-label" for="generatedLink">Đường link hoàn chỉnh (mã hóa Base64URL)</label>
+      <div class="link-row">
+        <input
+          type="text"
+          id="generatedLink"
+          class="input mono"
+          readonly
+          aria-label="Đường link kiểm thử hoàn chỉnh"
+        >
+        <div class="link-actions">
+          <button type="button" id="btnCopyLink" class="btn btn-primary">Copy link</button>
+          <a id="btnOpenTest" href="gate.html" target="_blank" rel="noopener" class="btn btn-secondary">Mở thử</a>
+        </div>
+      </div>
+      <p id="linkOutputNote" class="hint"></p>
+
+      <!-- Checkbox xuất kèm dữ liệu JSON -->
+      <div class="json-toggle-row">
+        <label class="checkbox-inline" for="toggleJsonExport">
+          <input type="checkbox" id="toggleJsonExport">
+          <span>Xuất kèm dữ liệu cấu hình JSON để test</span>
+        </label>
+
+        <div id="jsonExportPanel" class="json-panel hidden">
+          <pre id="jsonPreview" class="json-pre"></pre>
+          <div class="json-actions">
+            <button type="button" id="btnCopyJson" class="btn btn-secondary btn-sm">Copy JSON</button>
+            <button type="button" id="btnDownloadJson" class="btn btn-secondary btn-sm">Tải file .json</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      SafeTestLinkBuilder &middot; 100% HTML/CSS/JS thuần, chạy độc lập không cần backend
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var STORAGE_KEY_BASE_URL = 'stlb_public_base_url';
+      var EXAMPLE_BASE_URL = 'https://ten-du-an.netlify.app';
+
+      // =========================================================================
+      // 1. HÀM MÃ HÓA / GIẢI MÃ BASE64URL AN TOÀN UTF-8
+      // =========================================================================
+
+      /**
+       * Mã hóa chuỗi UTF-8 (hỗ trợ tiếng Việt, ký tự đặc biệt) sang Base64URL.
+       * Base64URL thay '+' -> '-', '/' -> '_' và bỏ dấu '=' ở cuối để gắn gọn vào URL query.
+       */
+      function encodeBase64Url(str) {
+        var text = String(str == null ? '' : str);
+        var binary = '';
+        if (typeof TextEncoder !== 'undefined') {
+          var bytes = new TextEncoder().encode(text);
+          for (var i = 0; i < bytes.length; i++) {
+            binary += String.fromCharCode(bytes[i]);
+          }
+        } else {
+          binary = unescape(encodeURIComponent(text));
+        }
+        return window
+          .btoa(binary)
+          .replace(/\+/g, '-')
+          .replace(/\//g, '_')
+          .replace(/=+$/g, '');
+      }
+
+      /**
+       * Kiểm tra chuỗi có phải URL http:// hoặc https:// hợp lệ hay không.
+       */
+      function isValidHttpUrl(value) {
+        if (typeof value !== 'string') return false;
+        var trimmed = value.trim();
+        if (!trimmed) return false;
+        try {
+          var parsed = new URL(trimmed);
+          return parsed.protocol === 'http:' || parsed.protocol === 'https:';
+        } catch (e) {
+          return false;
+        }
+      }
+
+      /**
+       * Kiểm tra hostname có phải môi trường cục bộ (localhost / 127.0.0.1 / [::1]) không.
+       */
+      function isLocalHost(hostname) {
+        var h = String(hostname || '').toLowerCase();
+        return !h || h === 'localhost' || h === '127.0.0.1' || h === '[::1]' || h === '::1' || h === '0.0.0.0';
+      }
+
+      /**
+       * Tự động nhận diện Base URL nếu đang chạy trên web công khai (https://...).
+       * Trả về chuỗi rỗng nếu đang mở qua file:/// hoặc localhost.
+       */
+      function detectPublicHttpsBaseUrl() {
+        try {
+          if (
+            window.location &&
+            window.location.protocol === 'https:' &&
+            !isLocalHost(window.location.hostname)
+          ) {
+            var dirPath = (window.location.pathname || '')
+              .replace(/\/[^/]*\.html$/i, '')
+              .replace(/\/+$/, '');
+            return window.location.origin + dirPath;
+          }
+        } catch (e) {}
+        return '';
+      }
+
+      /**
+       * Chuẩn hóa Base URL công khai do người dùng nhập.
+       * Từ chối file:/// và localhost / 127.0.0.1 để tránh tạo link không mở được trên máy khác.
+       */
+      function normalizePublicBaseUrl(raw) {
+        if (typeof raw !== 'string') return '';
+        var trimmed = raw.trim();
+        if (!trimmed) return '';
+        if (/^file:/i.test(trimmed)) return '';
+
+        var candidate = /^https?:\/\//i.test(trimmed) ? trimmed : 'https://' + trimmed;
+        try {
+          var parsed = new URL(candidate);
+          if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return '';
+          if (isLocalHost(parsed.hostname)) return '';
+          var pathname = (parsed.pathname || '')
+            .replace(/\/(index|gate)\.html$/i, '')
+            .replace(/\/+$/, '');
+          return parsed.origin + pathname;
+        } catch (e) {
+          return '';
+        }
+      }
+
+      function readStoredBaseUrl() {
+        try {
+          return normalizePublicBaseUrl(window.localStorage.getItem(STORAGE_KEY_BASE_URL) || '');
+        } catch (e) {
+          return '';
+        }
+      }
+
+      function saveStoredBaseUrl(url) {
+        try {
+          if (url) {
+            window.localStorage.setItem(STORAGE_KEY_BASE_URL, url);
+          } else {
+            window.localStorage.removeItem(STORAGE_KEY_BASE_URL);
+          }
+        } catch (e) {}
+      }
+
+      // =========================================================================
+      // 2. THAM CHIẾU PHẦN TỬ DOM
+      // =========================================================================
+      var elPublicDomainBanner = document.getElementById('publicDomainBanner');
+      var elPublicDomainText = document.getElementById('publicDomainText');
+      var elBtnOverrideDomain = document.getElementById('btnOverrideDomain');
+      var elLocalDomainWrap = document.getElementById('localDomainWrap');
+      var elLocalOrangeAlert = document.getElementById('localOrangeAlert');
+      var elBaseUrlInput = document.getElementById('baseUrlInput');
+      var elBtnResetPublicDomain = document.getElementById('btnResetPublicDomain');
+      var elBaseUrlFeedback = document.getElementById('baseUrlFeedback');
+
+      var elTargetUrl = document.getElementById('targetUrl');
+      var elTargetUrlError = document.getElementById('targetUrlError');
+
+      var elToggleDecoy = document.getElementById('toggleDecoy');
+      var elDecoySwitchLabel = document.getElementById('decoySwitchLabel');
+      var elDecoyInputWrap = document.getElementById('decoyInputWrap');
+      var elDecoyUrl = document.getElementById('decoyUrl');
+      var elDecoyUrlError = document.getElementById('decoyUrlError');
+      var elDecoyOffNote = document.getElementById('decoyOffNote');
+
+      var elToggleCaptcha = document.getElementById('toggleCaptcha');
+      var elCaptchaSwitchLabel = document.getElementById('captchaSwitchLabel');
+      var elCaptchaOptionsWrap = document.getElementById('captchaOptionsWrap');
+      var elCaptchaOffNote = document.getElementById('captchaOffNote');
+      var elCaptchaRadios = document.querySelectorAll('input[name="captchaType"]');
+
+      var elGeneratedLink = document.getElementById('generatedLink');
+      var elBtnCopyLink = document.getElementById('btnCopyLink');
+      var elBtnOpenTest = document.getElementById('btnOpenTest');
+      var elLinkOutputNote = document.getElementById('linkOutputNote');
+
+      var elToggleJsonExport = document.getElementById('toggleJsonExport');
+      var elJsonExportPanel = document.getElementById('jsonExportPanel');
+      var elJsonPreview = document.getElementById('jsonPreview');
+      var elBtnCopyJson = document.getElementById('btnCopyJson');
+      var elBtnDownloadJson = document.getElementById('btnDownloadJson');
+
+      var detectedPublicBase = detectPublicHttpsBaseUrl();
+      var copyLinkTimer = null;
+      var copyJsonTimer = null;
+
+      // =========================================================================
+      // 3. TIỆN ÍCH COPY VÀ PHẢN HỒI NÚT BẤM
+      // =========================================================================
+      function copyText(text, onDone) {
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          navigator.clipboard.writeText(text).then(onDone, function () {
+            fallbackCopy(text, onDone);
+          });
+        } else {
+          fallbackCopy(text, onDone);
+        }
+      }
+
+      function fallbackCopy(text, onDone) {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          onDone();
+        } catch (e) {}
+        document.body.removeChild(ta);
+      }
+
+      function flashButtonCopied(btn, defaultLabel, timerRefName) {
+        btn.textContent = 'Đã copy!';
+        btn.classList.add('is-copied');
+        if (timerRefName === 'link') {
+          if (copyLinkTimer) clearTimeout(copyLinkTimer);
+          copyLinkTimer = setTimeout(function () {
+            btn.textContent = defaultLabel;
+            btn.classList.remove('is-copied');
+          }, 2000);
+        } else {
+          if (copyJsonTimer) clearTimeout(copyJsonTimer);
+          copyJsonTimer = setTimeout(function () {
+            btn.textContent = defaultLabel;
+            btn.classList.remove('is-copied');
+          }, 2000);
+        }
+      }
+
+      // =========================================================================
+      // 4. KHỞI TẠO & CẬP NHẬT TRẠNG THÁI GIAO DIỆN
+      // =========================================================================
+      function initBaseUrl() {
+        if (detectedPublicBase) {
+          elBaseUrlInput.value = detectedPublicBase;
+          elPublicDomainText.textContent = detectedPublicBase;
+          elPublicDomainBanner.classList.remove('hidden');
+          elLocalDomainWrap.classList.add('hidden');
+          elLocalOrangeAlert.classList.add('hidden');
+        } else {
+          var saved = readStoredBaseUrl();
+          elBaseUrlInput.value = saved || '';
+          elPublicDomainBanner.classList.add('hidden');
+          elLocalDomainWrap.classList.remove('hidden');
+          elLocalOrangeAlert.classList.remove('hidden');
+        }
+        updateBaseUrlState(false);
+      }
+
+      function updateBaseUrlState(shouldSave) {
+        var raw = elBaseUrlInput.value.trim();
+        var normalized = normalizePublicBaseUrl(raw);
+
+        if (detectedPublicBase) {
+          elBtnResetPublicDomain.classList.toggle('hidden', normalized === detectedPublicBase);
+        }
+
+        elBaseUrlInput.classList.remove('is-invalid');
+        if (normalized) {
+          if (shouldSave && !detectedPublicBase) saveStoredBaseUrl(normalized);
+          elBaseUrlFeedback.className = 'ok-msg';
+          elBaseUrlFeedback.textContent = detectedPublicBase
+            ? 'Đang dùng Base URL công khai: ' + normalized
+            : 'Đã lưu Base URL công khai vào trình duyệt: ' + normalized;
+          if (!detectedPublicBase) {
+            elLocalOrangeAlert.classList.add('hidden');
+          }
+        } else if (!raw) {
+          if (shouldSave && !detectedPublicBase) saveStoredBaseUrl('');
+          elBaseUrlFeedback.className = 'hint';
+          elBaseUrlFeedback.textContent =
+            'Chưa nhập Base URL công khai — khung link bên dưới đang ghép tạm theo tên miền mẫu ' +
+            EXAMPLE_BASE_URL +
+            ' (không dùng file:/// hay localhost:8080).';
+          if (!detectedPublicBase) {
+            elLocalOrangeAlert.classList.remove('hidden');
+          }
+        } else {
+          elBaseUrlInput.classList.add('is-invalid');
+          elBaseUrlFeedback.className = 'error-msg';
+          elBaseUrlFeedback.textContent =
+            'Vui lòng nhập tên miền web công khai (ví dụ https://ten-du-an.netlify.app), không dùng file:/// hoặc localhost.';
+          if (!detectedPublicBase) {
+            elLocalOrangeAlert.classList.remove('hidden');
+          }
+        }
+      }
+
+      function getSelectedCaptchaType() {
+        for (var i = 0; i < elCaptchaRadios.length; i++) {
+          if (elCaptchaRadios[i].checked) return elCaptchaRadios[i].value;
+        }
+        return 'checkbox';
+      }
+
+      function updateTogglesUI() {
+        var decoyOn = elToggleDecoy.checked;
+        elDecoySwitchLabel.textContent = decoyOn ? 'BẬT' : 'TẮT';
+        elDecoySwitchLabel.classList.toggle('is-on', decoyOn);
+        elDecoyInputWrap.classList.toggle('hidden', !decoyOn);
+        elDecoyOffNote.classList.toggle('hidden', decoyOn);
+
+        var captchaOn = elToggleCaptcha.checked;
+        elCaptchaSwitchLabel.textContent = captchaOn ? 'BẬT' : 'TẮT';
+        elCaptchaSwitchLabel.classList.toggle('is-on', captchaOn);
+        elCaptchaOptionsWrap.classList.toggle('hidden', !captchaOn);
+        elCaptchaOffNote.classList.toggle('hidden', captchaOn);
+      }
+
+      function validateAndBuild() {
+        var targetRaw = elTargetUrl.value.trim();
+        var targetValid = isValidHttpUrl(targetRaw);
+
+        if (!targetRaw) {
+          elTargetUrl.classList.add('is-invalid');
+          elTargetUrlError.textContent = 'Vui lòng nhập Link gốc (bắt đầu bằng http:// hoặc https://).';
+          elTargetUrlError.classList.remove('hidden');
+        } else if (!targetValid) {
+          elTargetUrl.classList.add('is-invalid');
+          elTargetUrlError.textContent = 'Định dạng URL chưa hợp lệ. Link phải bắt đầu bằng http:// hoặc https://.';
+          elTargetUrlError.classList.remove('hidden');
+        } else {
+          elTargetUrl.classList.remove('is-invalid');
+          elTargetUrlError.classList.add('hidden');
+        }
+
+        var decoyOn = elToggleDecoy.checked;
+        var decoyRaw = elDecoyUrl.value.trim();
+        var decoyValid = !decoyOn || isValidHttpUrl(decoyRaw);
+
+        if (decoyOn && !decoyRaw) {
+          elDecoyUrl.classList.add('is-invalid');
+          elDecoyUrlError.textContent = 'Vui lòng nhập URL link nhiễu hoặc tắt công tắc Link nhiễu.';
+          elDecoyUrlError.classList.remove('hidden');
+        } else if (decoyOn && !decoyValid) {
+          elDecoyUrl.classList.add('is-invalid');
+          elDecoyUrlError.textContent = 'URL link nhiễu phải bắt đầu bằng http:// hoặc https://.';
+          elDecoyUrlError.classList.remove('hidden');
+        } else {
+          elDecoyUrl.classList.remove('is-invalid');
+          elDecoyUrlError.classList.add('hidden');
+        }
+
+        var captchaOn = elToggleCaptcha.checked;
+        var captchaType = captchaOn ? getSelectedCaptchaType() : null;
+
+        var allValid = targetValid && decoyValid;
+        if (!allValid) {
+          elGeneratedLink.value = '';
+          elBtnCopyLink.disabled = true;
+          elBtnOpenTest.classList.add('is-disabled');
+          elBtnOpenTest.href = '#';
+          elLinkOutputNote.className = 'error-msg';
+          elLinkOutputNote.textContent = 'Vui lòng sửa các URL báo đỏ ở trên để tạo link hoàn chỉnh.';
+          if (elToggleJsonExport.checked) {
+            elJsonPreview.textContent = '// Vui lòng nhập URL hợp lệ để xem dữ liệu JSON.';
+          }
+          return null;
+        }
+
+        // Đóng gói payload nhỏ gọn và mã hóa Base64URL (không lộ nguyên văn URL gốc trên link đầu ra)
+        var payload = {
+          t: targetRaw,
+          de: decoyOn,
+          d: decoyOn ? decoyRaw : '',
+          ce: captchaOn,
+          ct: captchaOn ? captchaType : ''
+        };
+        var encodedParam = encodeBase64Url(JSON.stringify(payload));
+
+        var resolvedPublicBase = normalizePublicBaseUrl(elBaseUrlInput.value) || detectedPublicBase;
+        var effectiveBase = resolvedPublicBase || EXAMPLE_BASE_URL;
+        var finalShareUrl = effectiveBase + '/gate.html?p=' + encodedParam;
+
+        // Nút Mở thử: nếu có Base URL thật thì mở URL đó; nếu đang mở cục bộ chưa nhập domain thì mở gate.html cục bộ cùng thư mục
+        var openHref = resolvedPublicBase
+          ? resolvedPublicBase + '/gate.html?p=' + encodedParam
+          : 'gate.html?p=' + encodedParam;
+
+        elGeneratedLink.value = finalShareUrl;
+        elBtnCopyLink.disabled = false;
+        elBtnOpenTest.classList.remove('is-disabled');
+        elBtnOpenTest.href = openHref;
+
+        if (resolvedPublicBase) {
+          elLinkOutputNote.className = 'hint';
+          elLinkOutputNote.textContent =
+            'Link đã sẵn sàng chia sẻ qua Internet. Toàn bộ cấu hình nằm trong tham số ?p=... (Base64URL).';
+        } else {
+          elLinkOutputNote.className = 'hint';
+          elLinkOutputNote.textContent =
+            'Link trên đang gắn tạm tên miền mẫu ' +
+            EXAMPLE_BASE_URL +
+            '. Bấm "Mở thử" để test trực tiếp file gate.html trên máy, hoặc nhập Base URL https:// đã deploy để gửi bạn bè.';
+        }
+
+        // Dữ liệu JSON phục vụ kiểm thử
+        var testJsonObj = {
+          link_tao_ra: finalShareUrl,
+          link_goc: targetRaw,
+          bat_link_nhieu: decoyOn,
+          link_nhieu: decoyOn ? decoyRaw : '',
+          co_captcha: captchaOn,
+          loai_captcha: captchaOn ? captchaType : null
+        };
+        var prettyJson = JSON.stringify(testJsonObj, null, 2);
+        elJsonPreview.textContent = prettyJson;
+
+        return {
+          shareUrl: finalShareUrl,
+          jsonText: prettyJson
+        };
+      }
+
+      // =========================================================================
+      // 5. GẮN SỰ KIỆN NGƯỜI DÙNG
+      // =========================================================================
+      elBtnOverrideDomain.addEventListener('click', function () {
+        elPublicDomainBanner.classList.add('hidden');
+        elLocalDomainWrap.classList.remove('hidden');
+        elBaseUrlInput.focus();
+      });
+
+      elBtnResetPublicDomain.addEventListener('click', function () {
+        if (!detectedPublicBase) return;
+        elBaseUrlInput.value = detectedPublicBase;
+        updateBaseUrlState(false);
+        validateAndBuild();
+      });
+
+      elBaseUrlInput.addEventListener('input', function () {
+        updateBaseUrlState(true);
+        validateAndBuild();
+      });
+
+      elTargetUrl.addEventListener('input', validateAndBuild);
+      elDecoyUrl.addEventListener('input', validateAndBuild);
+
+      elToggleDecoy.addEventListener('change', function () {
+        updateTogglesUI();
+        validateAndBuild();
+      });
+
+      elToggleCaptcha.addEventListener('change', function () {
+        updateTogglesUI();
+        validateAndBuild();
+      });
+
+      elCaptchaRadios.forEach(function (radio) {
+        radio.addEventListener('change', validateAndBuild);
+      });
+
+      elGeneratedLink.addEventListener('click', function () {
+        elGeneratedLink.select();
+      });
+
+      elBtnCopyLink.addEventListener('click', function () {
+        var data = validateAndBuild();
+        if (!data || !data.shareUrl) return;
+        copyText(data.shareUrl, function () {
+          flashButtonCopied(elBtnCopyLink, 'Copy link', 'link');
+        });
+      });
+
+      elToggleJsonExport.addEventListener('change', function () {
+        elJsonExportPanel.classList.toggle('hidden', !elToggleJsonExport.checked);
+        validateAndBuild();
+      });
+
+      elBtnCopyJson.addEventListener('click', function () {
+        var data = validateAndBuild();
+        if (!data || !data.jsonText) return;
+        copyText(data.jsonText, function () {
+          flashButtonCopied(elBtnCopyJson, 'Copy JSON', 'json');
+        });
+      });
+
+      elBtnDownloadJson.addEventListener('click', function () {
+        var data = validateAndBuild();
+        if (!data || !data.jsonText) return;
+        var blob = new Blob([data.jsonText], { type: 'application/json;charset=utf-8' });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = 'safetestlink-config.json';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(function () {
+          URL.revokeObjectURL(url);
+        }, 1000);
+      });
+
+      // Khởi chạy ban đầu
+      initBaseUrl();
+      updateTogglesUI();
+      validateAndBuild();
+    })();
+  </script>
+</body>
+</html>
